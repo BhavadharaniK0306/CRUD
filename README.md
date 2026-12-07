@@ -18,23 +18,43 @@ To develop a Django-based web application that performs CRUD (Create, Read, Upda
 10. Run the Django development server and perform all CRUD operations through the web browser.
 
 ## PROGRAM
- 1. models.py
-from django.db import modelsclass Student(models.Model):    name = models.CharField(max_length=100)    email = models.EmailField()    def __str__(self):        return self.name
+ <!DOCTYPE html>
+<html>
+<head>
+    <title>Student Form</title>
+</head>
+<body>
 
+    <h1>
+        {% if student %}
+            Update Student
+        {% else %}
+            Add Student
+        {% endif %}
+    </h1>
 
+    <form method="POST">
+        {% csrf_token %}
 
-2. views.py
-from django.shortcuts import render, redirect, get_object_or_404from .models import Studentdef student_list(request):    students = Student.objects.all()    return render(request, 'students/student_list.html',                  {'students': students})def student_create(request):    if request.method == 'POST':        name = request.POST['name']        email = request.POST['email']        Student.objects.create(name=name, email=email)        return redirect('student_list')    return render(request, 'students/student_form.html')def student_update(request, id):    student = get_object_or_404(Student, id=id)    if request.method == 'POST':        student.name = request.POST['name']        student.email = request.POST['email']        student.save()        return redirect('student_list')    return render(request, 'students/student_form.html',                  {'student': student})def student_delete(request, id):    student = get_object_or_404(Student, id=id)    if request.method == 'POST':        student.delete()        return redirect('student_list')    return render(request, 'students/student_confirm_delete.html',                  {'student': student})
+        <label>Name:</label>
+        <input type="text" name="name"
+               value="{{ student.name|default:'' }}" required>
+        <br><br>
 
+        <label>Email:</label>
+        <input type="email" name="email"
+               value="{{ student.email|default:'' }}" required>
+        <br><br>
 
+        <button type="submit">Save Student</button>
+    </form>
 
-3. students/urls.py
-from django.urls import pathfrom . import viewsurlpatterns = [    path('', views.student_list, name='student_list'),    path('add/', views.student_create, name='student_create'),    path('edit/<int:id>/', views.student_update, name='student_update'),    path('delete/<int:id>/', views.student_delete, name='student_delete'),]
+    <br>
+    <a href="{% url 'student_list' %}">Back to Student List</a>
 
+</body>
+</html>
 
-
-4. studentproject/urls.py
-from django.contrib import adminfrom django.urls import path, includeurlpatterns = [    path('admin/', admin.site.urls),    path('', include('students.urls')),]
 
 
 
